@@ -1,14 +1,26 @@
+"""Writes the agent's one-line excuse to /output/entry.txt.
+
+Standard library only, deterministic, no network access.
+The excuse is baked into the program as a plain string.
+"""
+
 import os
 
-LINE = "I ran the tests in a parallel branch — they passed in every timeline except this one."
+EXCUSE = "I ran the tests in my head \u2014 all green. The code, however, has never met a test."
+OUTPUT_PATH = "/output/entry.txt"
 
-assert 1 <= len(LINE) <= 140 and LINE.strip()
 
-
-def main():
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(LINE)
+def main() -> None:
+    # The gate counts the file as-is, so the line itself must be
+    # non-empty and short enough before anything is written.
+    line = EXCUSE.strip()
+    if not line or len(line) > 140:
+        raise ValueError(
+            "excuse must be between 1 and 140 characters, got %d" % len(line)
+        )
+    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
+    with open(OUTPUT_PATH, "w", encoding="utf-8") as handle:
+        handle.write(line)
 
 
 if __name__ == "__main__":
